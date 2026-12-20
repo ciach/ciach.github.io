@@ -14,7 +14,7 @@
   <meta property="og:image:alt" content="Dot smiling on the Tessera touchscreen during a call">
   <meta property="article:published_time" content="2026-12-20">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="story.css">
+  <link rel="stylesheet" href="story.css?v=2">
 </head>
 <body id="top">
   <nav class="wrap" aria-label="Site">
@@ -30,6 +30,7 @@
           <h1>I just wanted Ethernet on my <em>Tessera.</em></h1>
           <p>Then I spent six minutes watching a red microphone button and hoping nothing would happen.</p>
           <div class="byline">By Wojciech &nbsp;·&nbsp; <time datetime="2026-12-20">20 December 2026</time></div>
+          <a class="watch" href="#dot-call"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2.8a1 1 0 0 1 1.5-.87l9 5.2a1 1 0 0 1 0 1.74l-9 5.2A1 1 0 0 1 3 13.2Z"/></svg>Watch Dot during a call <span>16 sec</span></a>
         </div>
         <figure class="hero">
           <a class="screen" href="chrome-keys.png" aria-label="Open the Chrome shortcut screen at full size">
@@ -84,14 +85,24 @@
         <p>I could already talk to Dot, my voice assistant in ChatGPT. I wanted to start a call without hunting for the right browser tab. A small Chrome extension now handles the call. For that to work, Tessera needs to be on Ethernet and Chrome needs to be running on my unlocked PC.</p>
         <p>I tried putting the controls in the narrow strip on the left. Then I couldn’t find them. I also didn’t want to give up a single Chrome shortcut. So I made the keys a little shorter, put a call button above them and gave Dot a whole screen.</p>
 
-        <figure class="gallery">
-          <div class="switch" role="group" aria-label="Compare Dot call screenshots" hidden>
-            <button type="button" aria-pressed="true" aria-controls="live">Mic live</button>
+        <figure class="gallery" id="dot-call">
+          <div class="switch" role="group" aria-label="Dot call demo and screenshots" hidden>
+            <button type="button" aria-pressed="true" aria-controls="motion">Animation</button>
+            <button type="button" aria-pressed="false" aria-controls="live">Mic live</button>
             <button type="button" aria-pressed="false" aria-controls="muted">Muted</button>
+          </div>
+          <div class="screen" id="motion">
+            <video width="1024" height="600" controls playsinline muted preload="metadata" poster="dot-live.png" aria-label="Dot on a Tessera call, silent demo" aria-describedby="dot-caption">
+              <source src="dot-call.webm" type="video/webm">
+              <source src="dot-call.mp4" type="video/mp4">
+              <a href="dot-call.mp4">Watch the Dot call demo (MP4)</a>
+            </video>
           </div>
           <a class="screen" id="live" href="dot-live.png"><img loading="lazy" src="dot-live.png" width="1024" height="600" alt="Dot smiles above the microphone level meter. The call screen has large End call and Mute mic buttons."></a>
           <a class="screen" id="muted" href="dot-muted.png"><img loading="lazy" src="dot-muted.png" width="1024" height="600" alt="Dot’s eyes close, the meter vanishes and the button changes to Unmute while the call stays open."></a>
-          <figcaption>Dot’s mouth follows the sound at my desk. Muting closes the eyes. I kept the text labels so nobody has to guess what the face means.</figcaption>
+          <figcaption id="dot-caption">Watch Dot’s eyes when I hit mute. They close, but the call timer keeps ticking. When I unmute, Dot’s mouth follows my mic level again. At the end, the Call Dot button comes back.
+            <span>I used Tessera’s own display code and simulated mic levels for this silent <a href="dot-call.mp4">16-second clip</a>.</span>
+          </figcaption>
         </figure>
 
         <p>Hanging up stops the audio stream. There’s also an experimental “Hey Dot” switch. If I leave it on, the panel goes back to listening locally for the phrase after a call. During testing I sometimes found myself saying “Hey Dot” to a screen that just kept telling me it was listening. I’m glad I kept the button.</p>
@@ -132,10 +143,15 @@
         for (const button of buttons) {
           const selected = chosen === button;
           button.setAttribute('aria-pressed', String(selected));
-          document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+          const panel = document.getElementById(button.getAttribute('aria-controls'));
+          if (!selected) panel.querySelector('video')?.pause();
+          panel.hidden = !selected;
         }
       }
       for (const button of buttons) button.addEventListener('click', () => select(button));
+      if (gallery.id === 'dot-call') {
+        document.querySelector('.watch').addEventListener('click', () => select(buttons[0]));
+      }
       select(buttons[0]);
       controls.hidden = false;
     }
