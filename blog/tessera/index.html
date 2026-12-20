@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>I just wanted Ethernet on my Tessera — Wojciech</title>
+  <meta name="description" content="A desk experiment with an ESP32-P4 touchscreen, a wall charger, a microphone that cut out after four minutes, and a surprisingly useful Chrome tab.">
+  <link rel="canonical" href="https://krasowski.dev/blog/tessera/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="I just wanted Ethernet on my Tessera">
+  <meta property="og:url" content="https://krasowski.dev/blog/tessera/">
+  <meta property="og:description" content="How I added wired networking, voice calls and a three-machine monitor to my desk touchscreen.">
+  <meta property="og:image" content="https://krasowski.dev/blog/tessera/dot-live.png">
+  <meta property="og:image:alt" content="Dot smiling on the Tessera touchscreen during a call">
+  <meta property="article:published_time" content="2026-12-20">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="story.css">
+</head>
+<body id="top">
+  <nav class="wrap" aria-label="Site">
+    <a class="brand" href="/"><span aria-hidden="true">←</span> krasowski.dev</a>
+    <a href="#code">Project links <span aria-hidden="true">↓</span></a>
+  </nav>
+
+  <main>
+    <article>
+      <header class="wrap">
+        <div class="intro">
+          <div class="eyebrow"><span class="led" aria-hidden="true"></span> Desk projects</div>
+          <h1>I just wanted Ethernet on my <em>Tessera.</em></h1>
+          <p>Then I spent six minutes watching a red microphone button and hoping nothing would happen.</p>
+          <div class="byline">By Wojciech &nbsp;·&nbsp; <time datetime="2026-12-20">20 December 2026</time></div>
+        </div>
+        <figure class="hero">
+          <a class="screen" href="chrome-keys.png" aria-label="Open the Chrome shortcut screen at full size">
+            <img src="chrome-keys.png" width="1024" height="600" alt="Tessera showing 18 Chrome shortcuts under Call Dot and Dot panel. LAN is lit in the lower left.">
+          </a>
+          <figcaption>My Chrome layout today. The first test used the red × in the top row.</figcaption>
+        </figure>
+      </header>
+
+      <div class="prose">
+        <p>I unplugged the USB cable from my PC, plugged it into a wall charger and left the Ethernet cable in. A little green <strong>LAN</strong> appeared in the corner of the screen. I tapped <strong>Close tab</strong>.</p>
+        <p>One Chrome tab closed. Exactly one. I was particularly pleased about that last part.</p>
+        <p><a href="https://github.com/catorendal-a11y/tessera-deck">Tessera</a> is a touchscreen shortcut deck. Mine sits next to my keyboard. When Chrome is in front, I get buttons for tabs, bookmarks and downloads. Switch apps and the whole grid can change. I liked it enough to fill all 18 slots.</p>
+        <p>My GUITION ESP32-P4 board also had an Ethernet socket. Could I use it for the data and plug the power cable into whatever was convenient? That was the entire plan.</p>
+
+        <h2>Two cables and one rule</h2>
+        <p>Yes, I ended up with two cables instead of one. The useful bit is that neither has to reach my PC.</p>
+
+        <figure class="wiring">
+          <div class="route" aria-hidden="true">
+            <div class="node">
+              <svg viewBox="0 0 32 32"><path d="M11 3v7m10-7v7M7 10h18v6a9 9 0 0 1-18 0zM16 25v5"/></svg>
+              <b>Charger</b>
+            </div>
+            <div class="wire"><span>USB-C</span><i></i><small>Power</small></div>
+            <div class="node panel">
+              <svg viewBox="0 0 32 32"><rect x="2" y="6" width="28" height="20" rx="4"/><path d="M8 13h2m5 0h2m5 0h2M8 19h2m5 0h2m5 0h2"/></svg>
+              <b>Tessera</b>
+            </div>
+            <div class="wire"><span>LAN</span><i></i><small>Data</small></div>
+            <div class="node">
+              <svg viewBox="0 0 32 32"><rect x="2" y="4" width="28" height="19" rx="3"/><path d="M16 23v5M10 28h12"/></svg>
+              <b>PC</b>
+            </div>
+          </div>
+          <figcaption>USB-C supplies power. The panel talks to my Windows PC over the home network.</figcaption>
+        </figure>
+
+        <p>I pair the two over USB once. After that, the Windows app finds the panel on my network and opens an encrypted connection. When I touch a key, the panel sends the press to Windows. Windows knows which app I’m using and runs the shortcut. The PC still needs to be awake.</p>
+        <p>Plug the data cable back into the PC and USB takes over. The trick was to throw away any waiting presses from the old connection. Imagine closing a tab, plugging in a cable, and watching the <em>next</em> tab disappear too. That’s why I was counting.</p>
+
+        <h2>The microphone passed the wrong test</h2>
+        <p>Once I had a way to send data across the room, I wanted to hear what the panel’s microphone sounded like. I routed the audio into a virtual microphone on Windows, selected it in Handy, held <kbd>Ctrl</kbd> + <kbd>Space</kbd> and said, “The blue train leaves at seven.”</p>
+        <p>The sentence appeared. Great. Then I left the microphone on.</p>
+        <p>At <strong>4 minutes and 16 seconds</strong>, the red LIVE indicator went out by itself. Ethernet was still connected. The next run lasted longer, but the counters showed 53 missing chunks of audio. At 20 milliseconds each, that’s just over a second. Plenty of time to lose a word.</p>
+        <p>We never pinned down the exact cause of that first stop. What helped was numbering the chunks and asking for each one over two encrypted connections on the same cable. Windows takes the first copy that arrives in time and ignores the duplicate.</p>
+        <p>The next run lost zero chunks. It also stopped after two and a half minutes.</p>
+        <p>The Windows receiver checks a small file to see if the panel is still connected. Sometimes it tried to read that file just as the host was replacing it. I could reproduce the failed read, though I couldn’t prove it was what stopped the stream. I gave the receiver a few milliseconds to try again.</p>
+        <p>On the next six-minute test, Windows received <strong>18,084 unique chunks</strong> with no gaps. This time I had to tell the screen to dim to make the microphone stop.</p>
+
+        <h2>Dot needed somewhere to sit</h2>
+        <p>I could already talk to Dot, my voice assistant in ChatGPT. I wanted to start a call without hunting for the right browser tab. A small Chrome extension now handles the call. For that to work, Tessera needs to be on Ethernet and Chrome needs to be running on my unlocked PC.</p>
+        <p>I tried putting the controls in the narrow strip on the left. Then I couldn’t find them. I also didn’t want to give up a single Chrome shortcut. So I made the keys a little shorter, put a call button above them and gave Dot a whole screen.</p>
+
+        <figure class="gallery">
+          <div class="switch" role="group" aria-label="Compare Dot call screenshots" hidden>
+            <button type="button" aria-pressed="true" aria-controls="live">Mic live</button>
+            <button type="button" aria-pressed="false" aria-controls="muted">Muted</button>
+          </div>
+          <a class="screen" id="live" href="dot-live.png"><img loading="lazy" src="dot-live.png" width="1024" height="600" alt="Dot smiles above the microphone level meter. The call screen has large End call and Mute mic buttons."></a>
+          <a class="screen" id="muted" href="dot-muted.png"><img loading="lazy" src="dot-muted.png" width="1024" height="600" alt="Dot’s eyes close, the meter vanishes and the button changes to Unmute while the call stays open."></a>
+          <figcaption>Dot’s mouth follows the sound at my desk. Muting closes the eyes. I kept the text labels so nobody has to guess what the face means.</figcaption>
+        </figure>
+
+        <p>Hanging up stops the audio stream. There’s also an experimental “Hey Dot” switch. If I leave it on, the panel goes back to listening locally for the phrase after a call. During testing I sometimes found myself saying “Hey Dot” to a screen that just kept telling me it was listening. I’m glad I kept the button.</p>
+
+        <h2>One more screen</h2>
+        <p>The original monitor showed my PC. The two Linux machines I kept checking were somewhere else. I wanted to answer “Which one is busy?” without opening three windows.</p>
+        <p>Now the Windows app reads its own stats and checks the other two over SSH every five seconds. It sends a small set of numbers to the panel. Tap a machine to see the last minute of CPU activity, free disk space, network traffic and, on Linux, how many Docker containers are running.</p>
+
+        <figure class="gallery">
+          <div class="switch" role="group" aria-label="Compare monitor screenshots" hidden>
+            <button type="button" aria-pressed="true" aria-controls="overview">Overview</button>
+            <button type="button" aria-pressed="false" aria-controls="machine">One machine</button>
+          </div>
+          <a class="screen" id="overview" href="monitor.png"><img loading="lazy" src="monitor.png" width="1024" height="600" alt="Three machines side by side, with processor history, memory and disk usage for each."></a>
+          <a class="screen" id="machine" href="machine.png"><img loading="lazy" src="machine.png" width="1024" height="600" alt="Single-machine detail with a one-minute CPU chart, GPU temperature, free disk space, network rates, uptime and Docker counts."></a>
+          <figcaption>All the screenshots here come from Tessera’s native display simulator. I used fictional machine names and sample readings for the monitor.</figcaption>
+        </figure>
+
+        <p>My favourite detail is a gap in the graph. If a machine stops answering, the chart leaves a hole. A flat line at zero would tell me it was idle. Those are two very different reasons to get up from my desk.</p>
+
+        <h2 id="code">What I’ve shared</h2>
+        <p>I built this on top of the open-source Tessera project, with help from Codex. I split out two smaller changes for the maintainers to review. The live audio bridge, Dot controls and multi-machine monitor are still part of my own build.</p>
+        <ul class="links">
+          <li><a href="https://github.com/catorendal-a11y/tessera-deck/pull/83">Paired Ethernet for the GUITION v3 <span>PR #83 ↗</span></a></li>
+          <li><a href="https://github.com/catorendal-a11y/tessera-deck/pull/84">A microphone test you confirm by touch <span>PR #84 ↗</span></a></li>
+        </ul>
+        <p>I still keep a USB data cable handy. I need it for firmware updates. For closing a Chrome tab, the wall charger and Ethernet cable will do.</p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="wrap"><a href="/">← krasowski.dev</a><a href="#top">Back to top ↑</a></footer>
+  <script>
+    for (const gallery of document.querySelectorAll('.gallery')) {
+      const controls = gallery.querySelector('.switch');
+      const buttons = controls.querySelectorAll('button');
+      function select(chosen) {
+        for (const button of buttons) {
+          const selected = chosen === button;
+          button.setAttribute('aria-pressed', String(selected));
+          document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+        }
+      }
+      for (const button of buttons) button.addEventListener('click', () => select(button));
+      select(buttons[0]);
+      controls.hidden = false;
+    }
+  </script>
+</body>
+</html>
